@@ -1,11 +1,70 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import Card from "./components/Card";
 
 const App = () => {
+  const [userdata, setUserdata] = useState([]);
+
+  const [index, setIndex] = useState(1);
+
+  const getData = async () => {
+    const response = await axios.get(
+      `https://picsum.photos/v2/list?page=${index}&limit=10`
+    );
+    setUserdata(response.data);
+  };
+
+  useEffect(
+    function () {
+      getData();
+    },
+    [index]
+  );
+
+  let printUserData = (
+    <h3 className="text-sm text-gray-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-semibold">
+      Loading...
+    </h3>
+  );
+
+  if (userdata.length > 0) {
+    printUserData = userdata.map((elem, idx) => {
+      return (
+        <div key={idx}>
+          <Card elem={elem} />
+        </div>
+      );
+    });
+  }
+
   return (
-    <div className="bg-black h-screen p-4 text-white">
-      <button className="bg-green-600 m-4 active:scale-95 mb-3 px-5 py-2 rounded text-white">
-        Get Data
-      </button>
+    <div className="bg-black overflow-auto h-screen p-4 text-white">
+      <div className="flex h-[82%] flex-wrap gap-4 p-4">{printUserData}</div>
+
+      <div className="flex items-center justify-center gap-8 p-4">
+        <button
+          style={{ opacity: index == 1 ? 0.5 : 1 }}
+          className="bg-amber-400 text-sm cursor-pointer scale-95 text-black rounded px-4 py-2 font-semibold"
+          onClick={() => {
+            if (index > 1) {
+              setIndex(index - 1);
+              setUserdata([]);
+            }
+          }}
+        >
+          Prev
+        </button>
+        <h4>Page {index}</h4>
+        <button
+          className="bg-amber-400 text-sm cursor-pointer scale-95 text-black rounded px-4 py-2 font-semibold"
+          onClick={() => {
+            setUserdata([]);
+            setIndex(index + 1);
+          }}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 };
